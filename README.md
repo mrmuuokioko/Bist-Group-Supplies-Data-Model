@@ -105,7 +105,7 @@ The dropped columns are:
   
 After modeling dim_customer, disable the original tables in 01_stage from being loaded into the data model. The structure of the dimension is as shown below.
 
-![dim_customer](Tables/Dimension%20Tables/dim_customer.drawio)
+![dim customer](Tables/Dimension%20Tables/dim_customer.drawio)
 
 
 ## dim_product
