@@ -40,6 +40,7 @@ They are created from the model e.g. customer_key
 yyyy-mm-dd
 
 
+
 ## Power Query
 
 Group the data into the following folders;
@@ -65,17 +66,18 @@ Contains helper tables that are neither facts nor dimensions, e.g., security dat
 ## The dimension loop
 
 These are the same three moves for every dimension;
-- •	Collect all the tables that represent one entity e.g. customer
+- 	Collect all the tables that represent one entity, e.g., customer
 
-- •	Combine them into one dimension
+- 	Combine them into one dimension
 
-- •	Clean it into the model standards e.g. naming conventions
+- 	Clean it into the model standards, e.g., naming conventions
 
 
 ## dim_customer
 
-Identify all the tables that are related to the entity customer. They are CUST_MASTER, customer_contacts, user_details, cities, regions, and Address.
-The CUST_MASTER is the master table for the customer dimension. Remove the last row since it contains dummy information from the source system to get 60 customers.
+Identify all tables related to the customer entity. 
+They are CUST_MASTER, customer_contacts, user_details, cities, regions, and Address.
+CUST_MASTER is the master table for the customer dimension. Remove the last row since it contains dummy information from the source system to get 60 customers.
 Create a reference table in 01_stage and move it to 02_dimensions. Name it dim_customer.
 Merge customer_contacts to dim_customer using the left join to retain all information from the primary table.
 customer_contacts contains multiple contacts for one customer. This issue creates duplicate customer information since the two tables have different grains. The contacts are identified as either primary or not. To avoid duplicates, only use the primary contact per customer in the data model.
