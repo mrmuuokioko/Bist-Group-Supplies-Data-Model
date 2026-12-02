@@ -39,15 +39,24 @@ They are created from the model e.g. customer_key
 yyyy-mm-dd
 
 ### Power Query
+
 Group the data into the following folders;
+
 **01_stage**
+
 Contains all the data from the source
+
 **02_dimensions**
+
 Contains all the dimension tables created from the stage
+
 **03_facts**
+
 Contains all the fact tables that are built from the stage
+
 **04_support**
-Contains helper tables that are neither fact or dimensions e.g. security data
+
+Contains helper tables that are neither facts nor dimensions e.g., security data
 
 
 ### The dimension loop
