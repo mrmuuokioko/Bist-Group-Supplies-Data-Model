@@ -2,21 +2,25 @@
 ### Data Modeling Standards
 **Language**
 English
+
 **Naming Conventions**
 snake_case for column names
 all lowercase, joined with _
 Capitalize each word for text values
+
 **Tables**
 fact_
 Fact tables e.g., fact_sales
 dim_
 Dimension tables e.g., dim_customers
+
 **Keys**
 _id
 They come from the data source e.g. customer_id
 _key
 Surrogate keys
 They are created from the model e.g. customer_key
+
 **Date Format**
 yyyy-mm-dd
 
