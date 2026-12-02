@@ -370,4 +370,6 @@ This is a blank table created in Power Pivot to house the measures that will be 
 
 The final bist_group_data_model is as shown below.
 
+![data model](https://github.com/mrmuuokioko/Bist-Group-Supplies-Data-Model/tree/main/Data%20Model/Galaxy%20Schema)
+
 
