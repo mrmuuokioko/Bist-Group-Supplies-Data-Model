@@ -105,5 +105,6 @@ The dropped columns are:
   
 After modeling the dim_customer, disable the original tables in 01_stage from being loaded into the data model. The structure of the dimension is as shown below.
 
-![dim_customer](https://github.com/mrmuuokioko/Bist-Group-Supplies-Data-Model/blob/main/Tables/Dimension%20Tables/dim_customer.drawio)
+![dim_customer](Tables/Dimension%20Tables/dim_customer.drawio)
+![Data Architecture](02_docs/data_architecture.png)
 
