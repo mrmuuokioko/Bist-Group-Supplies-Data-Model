@@ -87,7 +87,7 @@ Merge customer_contacts into dim_customer using a left join to retain all inform
 
 customer_contacts contains multiple contacts for one customer. This issue creates duplicate customer information since the two tables have different grains. The contacts are identified as either primary or not. To avoid duplicates, only use the primary contact per customer in the data model.
 
-The user_details are also joined to the dim_customer. A naming challenge appears. dim_customer calls them customers while user_details calls them users. Go on with the name customers since it is the dominant name across the data model. Merge the two tables using a left join.
+The user_details are also joined to the dim_customer. A naming challenge appears. dim_customer calls them customers, while user_details calls them users. Go with the name customers since it is the dominant name across the data model. Merge the two tables using a left join.
 
 The remaining tables contain address information. Do not create an address dimension and connect it to the dim_customer. This will create a snowflake schema, which you should avoid. Since the goal is to build a star schema, all the address information will go into dim_customer. Merge both the Address and cities tables into dim_customer. Do not merge the regions table into dim_customer because region information is already available.
 
@@ -104,4 +104,6 @@ The dropped columns are:
 - **IsPrimary** – It is always going to be TRUE, so it is not needed.
   
 After modeling the dim_customer, disable the original tables in 01_stage from being loaded into the data model. The structure of the dimension is as shown below.
+
+![dim_customer]()
 
