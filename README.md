@@ -17,23 +17,23 @@ Capitalize each word for text values
 
 fact_
 
-Fact tables e.g., fact_sales
+Fact tables, e.g., fact_sales
 
 dim_
 
-Dimension tables e.g., dim_customers
+Dimension tables, e.g., dim_customers
 
 **Keys**
 
 _id
 
-They come from the data source e.g. customer_id
+They come from the data source, e.g., customer_id
 
 _key
 
 Surrogate keys
 
-They are created from the model e.g. customer_key
+They are created from the model, e.g., customer_key
 
 **Date Format**
 
@@ -204,11 +204,11 @@ To get the foreign keys used to connect the fact table with the dimensions, merg
 
 After merging with dim_product, the total sales figure changes, indicating that there is an issue with the data, which leads you to examine the dim_product table. You will discover that there are two products that have duplicate names with different IDs. 
 
-The products are: Kitchen M006 and Audio M020. Among the two product names, retain the products that have full information and drop the ones with nulls. They are basically the last two products in the dim_product table. Filter them out using the source_id in dim_product. 
+The products are: Kitchen M006 and Audio M020. Among the two product names, retain the products that have full information and drop the ones with NULLs. They are basically the last two products in the dim_product table. Filter them out using the source_id in dim_product. 
 
 To merge dim_order_flags to fact_sales, you will need the OrderChannel column. 
 
-Revisit the dim_order_flags to reinstate the OrderChannel that was dropped and rename it to channel_code. Do the merge to get the flag_key inside fact_sales. The table is now ready to be connected to the dimensions since the keys needed for relationships are available.
+Revisit dim_order_flags to reinstate the OrderChannel that was dropped and rename it to channel_code. Do the merge to get the flag_key inside fact_sales. The table is now ready to be connected to the dimensions since the keys needed for relationships are available.
 
 Polish the table by applying the data model standards and dropping all unnecessary columns. These are columns that do not provide analytics value, are pre-aggregated data (they might be outdated or incorrect), or are already available in the dimensions. 
 
@@ -254,21 +254,45 @@ Up to this point, this is what our star schema looks like.
 ![initial star schema](https://github.com/mrmuuokioko/Bist-Group-Supplies-Data-Model/blob/main/Data%20Model/Initial%20Star%20Schema/star_schema1.png)
 
 
-fact_inventory
-In 01_stage, create a reference for the inventory table, move it to 03_facts and apply the name fact_inventory. Use the first row as headers. 
-In fact_inventory, the date information is stored as column names. This is not good for analysis and reporting. It needs to be stored as rows and this is achieved by unpivoting the columns into rows. Name the attributes as months and the values as units. 
-Merge the fact_inventory table with dim_products to get the product_key and replace the product_name. Disable the inventory table in 01_stage from being loaded to the data model.
+## fact_inventory
+
+In 01_stage, create a reference for the inventory table, move it to 03_facts, and apply the name fact_inventory. Use the first row as headers. 
+
+In fact_inventory, the date information is stored as column names. This is not good for analysis and reporting. It needs to be stored as rows, and this is achieved by unpivoting the columns into rows. Name the attributes as months and the values as units. 
+
+Merge the fact_inventory table with dim_products to get the product_key and replace the product_name. 
+
+Disable the inventory table in 01_stage from being loaded to the data model.
+
+Below is the fact_inventory table structure
+
 fact_inventory	
 Column	Data type
 product_key	Whole number
 month	Date
 units	Whole number
 
-dim_campaign
+
+## dim_campaign
+
 The CAMPAIGN LOG table in 01_stage contains both fact and dimensional information. 
-Create a reference for the table, move it to 02_dimensions and name it dim_campaign. 
+
+Create a reference for the table, move it to 02_dimensions, and name it dim_campaign. 
+
 Remove all other columns to remain with those that contain contextual information. The columns providing context are CampaignName, Channel, StartDate, EndDate, and Budget. Remove duplicates to get our six campaigns. 
-A unique situation arises where the dimension has date information. In many scenarios, the date information is available in fact tables. In this situation, it is key to note that, a fact or dimension is not determined by the data type of columns but rather what the columns represent. In this dimension, the date information does not describe a transaction or an event but it is providing more context to the campaign. The number value here which is Budget, is a fixed value that represents how big our budget is for the campaign. The table does not have an id. Create one by inserting an index column starting from 1 and name it campaign_key. Apply the data model standards to the dimension. Below is the table structure. 
+
+A unique situation arises where the dimension has date information. In many scenarios, the date information is available in fact tables. 
+
+In this situation, it is key to note that a fact or dimension is not determined by the data type of columns but rather what the columns represent. 
+
+In this dimension, the date information does not describe a transaction or an event, but it provides more context to the campaign. The number value here, which is Budget, is a fixed value that represents how big our budget is for the campaign. 
+
+The table does not have an ID. Create one by inserting an index column starting from 1 and name it campaign_key. 
+
+Apply the data model standards to the dimension. 
+
+Below is the table structure. 
+
 dim_campaign	
 Column	Data Type
 campaign_key	Whole number
@@ -278,9 +302,15 @@ start_date	Date
 end_date	Date
 budget	Fixed decimal number
 
-fact_campaign
+
+## fact_campaign
+
 In 01_stage, create a reference for the CAMPAIGN LOG table and move the reference to 03_facts. Name it fact_campaign_spend. 
-The table does not have ids. Do a lookup to get the campaign_key. Merge the fact_campaign_spend with the dim_campaign to get the campaign_key. Drop all columns containing contextual data and apply the data model standards to remain with the following table.
+
+The table does not have IDs. Do a lookup to get the campaign_key. Merge fact_campaign_spend with dim_campaign to get the campaign_key. 
+
+Drop all columns containing contextual data and apply the data model standards to remain with the following table.
+
 fact_campaign	
 Column	Data Type
 campaign_key	Whole number
@@ -289,26 +319,61 @@ impressions	Whole number
 clicks	Whole number
 spend	Fixed decimal number
 
-fact_promoted_campaign
+
+## fact_promoted_campaign
+
 Create a reference for campaign_skus in 01_stage and move it to 03_facts. 
+
 Use the first row as headers. 
-In this table, each campaign is associated with a list of product codes which are stored as a single row. We cannot use this storage system for reporting hence we have to explode the rows. We achieve this by using the split column by delimiter function. In this scenario, we want more rows of data and not columns. The delimiter is comma. In the advanced option, we choose to split by rows. Each product code is now a new row. We the apply the trim function on the column to remove empty spaces within the rows. To get ids for the table we do a lookup by merging it with dim_campaign to get the campaign_key. This id will replace the CampainName column. To get the product_key, we do another merge with dim_product and drop the PromotedSkus column. Remove the last row since DSC-001 is not available in dim_product data. Rename the table to fact_promoted_campaign. The table looks like shown below after applying the data model standards.
+
+In this table, each campaign is associated with a list of product codes which are stored as a single row. Do not use this storage system for reporting; hence, you have to explode the rows. You achieve this by using the Split Column by Delimiter function. In this scenario, you want more rows of data and not columns. The delimiter is a comma. In the advanced options, choose to split by rows. Each product code is now a new row. Apply the TRIM function to the column to remove empty spaces within the rows. 
+
+To get IDs for the table, do a lookup by merging it with dim_campaign to get the campaign_key. This ID will replace the CampaignName column. 
+
+To get the product_key, we do another merge with dim_product and drop the PromotedSkus column. 
+
+Remove the last row since DSC-001 is not available in dim_product data. 
+
+Rename the table to fact_promoted_campaign. 
+
+The table looks as shown below after applying the data model standards.
+
 fact_promoted_campaign	
 Column	Data type
 campaign_key	Whole number
 product_key	Whole number
 
 This is a unique table in the data model. It contains only keys and can be used as a bridge table. This kind of table is known as a factless fact. 
-A factless fact table contains a lot of keys and even dates but does not contain numbers(measures) that can be aggregated. It is used to track whether something happened or not. 
-Disable the CAMPAIGN LOG and campaign_skus tables in 01_stage from being loaded to the data model.
-fact_order_process
-To come up with this fact table, first to understand the process it takes to place an order.
-	
 
-In 01_stage, the tables that are involved in this event process are; orders, shipments, INVOICES, and payments. Each table has a date, and a number showing the total sales for that order. The main trigger for this event process is the orders table. Instead of having many fact tables which contain similar data, combine them into one. 
+A factless fact table contains a lot of keys and even dates but does not contain numbers(measures) that can be aggregated. It is used to track whether something happened or not. 
+
+Disable the CAMPAIGN LOG and campaign_skus tables in 01_stage from being loaded to the data model.
+
+
+## fact_order_process
+
+To come up with this fact table, first understand the process it takes to place an order.
+
+In 01_stage, the tables that are involved in this event process are: orders, shipments, INVOICES, and payments. 
+
+Each table has a date and a number showing the total sales for that order. The main trigger for this event process is the orders table. Instead of having many fact tables that contain similar data, combine them into one. 
+
 For instance, the total sales for each order are the same across all the tables. Since the orders table is the main table for this event process, you only need to get the dates from the other tables. It is the only data that is not available in the orders table. This kind of fact table with milestone dates showing each step in the event process is called an accumulating snapshot fact. 
-To build this event process, start with the spine which is the orders table in 01_stage. Create a reference for the orders table, move the reference to 03_facts and apply the name fact_order_process. Drop all the columns you do not need to remain with OrderID, CustomerName, and OrderDate. Instead of having the CustomerName, do a lookup by merging with the dim_customer to get the customer_id. Merge the other tables to fact_order_process to get the milestone dates. You do not need an order_total column in this table because these values are already in the fact_sales table. In 01_stage, disable the following tables from being loaded into the data model: orders, shipments, INVOICES, and payments.
-In this case, we are not going to include the fact_order_process table since the question we are trying to answer does not involve the order process. Therefore, we are going to leave it as a standalone table in the data model. If a business question regarding the order process arises, you just connect it to dim_customer using the customer_id.
+
+To build this event process, start with the spine, which is the orders table in 01_stage. 
+
+Create a reference for the orders table, move the reference to 03_facts, and apply the name fact_order_process. 
+
+Drop all the columns you do not need to remain with OrderID, CustomerName, and OrderDate. 
+
+Instead of having CustomerName, do a lookup by merging with dim_customer to get the customer_id. 
+
+Merge the other tables into fact_order_process to get the milestone dates. You do not need an order_total column in this table because these values are already in the fact_sales table. 
+
+In 01_stage, disable the following tables from being loaded into the data model: orders, shipments, INVOICES, and payments.
+
+Below is the structure of the accumulating snapshot.
+
 fact_order_process	
 Columns	Data type
 order_id	Text
@@ -319,39 +384,82 @@ delivery_date	Date
 invoice_date	Date
 pay_date	Date
 
-fact_sales_targets
-In 01_stage, create a reference for the sales_targets. Move the reference to 03_facts and name it, fact_sales_targets. Apply the data model standards to the table. Disable sales_target in 01_stage from being loaded into the data model. Below is the table structure.
+
+## fact_sales_targets
+
+In 01_stage, create a reference for the sales_targets. Move the reference to 03_facts and name it fact_sales_targets. 
+
+Apply the data model standards to the table. 
+
+Disable sales_target in 01_stage from being loaded into the data model. 
+
+Below is the table structure for fact_sales_target.
+
 fact_sales_target	
 Columns	Data type
 period	Date
 target_revenue	Fixed decimal number
 
 
-Protect the core of your data model
+## Protect the core of your data model
+
 Understand the business and domain.
+
 Build only core facts and dimensions.
+
 Build a separate model for special cases.
+
 Protect the core data model.
+
 Do not include everything in your data model. Adding unnecessary tables to your data model will risk breaking it. It will lead to wasted space, slower performance, and confused reports.
 
-exchange_rate table has no reporting value currently. Disable it from being loaded into the data model.
-Sheet1 is a complete duplicate of the shipments table. Delete it from the data model.
-dim_order is a one column table for OrderID. This is a garbage table which should be deleted from the data model.
-dim_date
-Created a date dimension using the CALENDARAUTO() function. Extract the year and month from the date columns using the following DAX measures:
+**exchange_rate** table has no reporting value currently. Disable it from being loaded into the data model.
+
+**Sheet1** is a complete duplicate of the shipments table. Delete it from the data model.
+
+**dim_order** is a one-column table for OrderID. This is a garbage table which should be deleted from the data model.
+
+
+## dim_date
+
+Create a date dimension using the CALENDARAUTO() function. 
+
+Extract the year and month from the date columns using the following DAX measures:
+
 	year  = YEAR(dim_date[date])
+	
 	month = MONTH(dim_date[date])
+
+Below is the structure of dim_date
+
 dim_date	
 Columns	Data type
 date	Date
 year	Whole number
 month	Whole number
 
-security_rls
-In the data model, sales data is restricted by region. Each user will view only the sales of their region. 
-Create a reference in 01_stage for the security table. Move the reference to 04_support and name it, security_rls. Use the first row of the table as the header and apply the data model standards. Disable the security table in 01_stage from being loaded into the data model.
-When securing a data model, focus solely on what the requirements need. Do not try to force security on every fact table as this will break the grain. In this case, the requirement is to secure sales data. It is advisable to connect your row-level-security to a dimension. The dimension will filter the fact table while the security table will filter the dimension. 
-Therefore, connect the security_rls table to dim_customer. You chose the dim_customer table over dim_geo because dim_geo filters only one fact table while dim_customer filters more than one fact table i.e fact_sales and fact_order_process. Connect the security_rls table to dim_customer by the region column. In Power Pivot, use Manage Roles to create row-level-security for the data model and name it regional_access. 
+
+## security_rls
+
+In the data model, sales data is restricted by region. Each user will view only the sales of their region.
+
+Create a reference in 01_stage for the security table. 
+
+Move the reference to 04_support and name it security_rls. 
+
+Use the first row of the table as the header and apply the data model standards. Disable the security table in 01_stage from being loaded into the data model.
+
+When securing a data model, focus solely on what the requirements need. Do not try to force security on every fact table, as this will break the grain. 
+
+In this case, the requirement is to secure sales data. 
+
+It is advisable to connect your row-level security to a dimension. The dimension will filter the fact table, while the security table will filter the dimension. 
+
+Therefore, connect the security_rls table to dim_customer. 
+
+You chose the dim_customer table over dim_geo because dim_geo filters only one fact table, while dim_customer filters more than one fact table, i.e., fact_sales and fact_order_process. 
+
+Connect the security_rls table to dim_customer by the region column. In Power Pivot, use Manage Roles to create row-level security for the data model and name it regional_access. 
 
 The DAX expression used in this process is shown below.
 
