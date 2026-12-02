@@ -1,36 +1,38 @@
-Bist Group Supplies Data Model
-Data Modeling Standards
-Language
+# Bist Group Supplies Data Model
+### Data Modeling Standards
+**Language**
 English
-Naming Conventions
+**Naming Conventions**
 snake_case for column names
 all lowercase, joined with _
 Capitalize each word for text values
-Tables
+**Tables**
 fact_
-Fact tables e.g. fact_sales
+Fact tables e.g., fact_sales
 dim_
-Dimension tables e.g. dim_customers
-Keys
+Dimension tables e.g., dim_customers
+**Keys**
 _id
 They come from the data source e.g. customer_id
 _key
 Surrogate keys
 They are created from the model e.g. customer_key
-Date Format
+**Date Format**
 yyyy-mm-dd
 
-Power Query
+### Power Query
 Group the data into the following folders;
-01_stage
+**01_stage**
 Contains all the data from the source
-02_dimensions
+**02_dimensions**
 Contains all the dimension tables created from the stage
-03_facts
+**03_facts**
 Contains all the fact tables that are built from the stage
-04_support
+**04_support**
 Contains helper tables that are neither fact or dimensions e.g. security data
-The dimension loop
+
+
+### The dimension loop
 These are the same three moves for every dimension;
 •	Collect all the tables that represent one entity e.g. customer
 •	Combine them into one dimension
@@ -49,19 +51,5 @@ AddressId – Do not connect dim_customer to any address information. We have ev
 hash_key – This is garbage from the source system.
 source_id – This is garbage from the source system.
 IsPrimary – It is always going to be TRUE, so it is not needed.
-After fine tuning the dim_customer, disable the original tables in 01_stage from being loaded into the data model. The structure of the dimension is as shown below.
-dim_customer	
-Column	Data Type
-customer_id	Text
-customer_name	Text
-segment	Text
-account_manager	Text
-payment_terms	Text
-contact_name	Text
-email	Text
-credit_limit	Fixed decimal number
-phone	Text
-street	Text
-city	Text
-region	Text
+After modeling the dim_customer, disable the original tables in 01_stage from being loaded into the data model. The structure of the dimension is as shown below.
 
