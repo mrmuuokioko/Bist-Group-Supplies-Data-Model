@@ -1,6 +1,6 @@
 # Bist Group Supplies Data Model
 
-### Data Modeling Standards
+## Data Modeling Standards
 **Language**
 
 English
@@ -40,7 +40,7 @@ They are created from the model e.g. customer_key
 yyyy-mm-dd
 
 
-### Power Query
+## Power Query
 
 Group the data into the following folders;
 
@@ -62,7 +62,7 @@ Contains helper tables that are neither facts nor dimensions, e.g., security dat
 
 
 
-### The dimension loop
+## The dimension loop
 
 These are the same three moves for every dimension;
 - •	Collect all the tables that represent one entity e.g. customer
@@ -72,7 +72,8 @@ These are the same three moves for every dimension;
 - •	Clean it into the model standards e.g. naming conventions
 
 
-### dim_customer
+## dim_customer
+
 Identify all the tables that are related to the entity customer. They are CUST_MASTER, customer_contacts, user_details, cities, regions, and Address.
 The CUST_MASTER is the master table for the customer dimension. Remove the last row since it contains dummy information from the source system to get 60 customers.
 Create a reference table in 01_stage and move it to 02_dimensions. Name it dim_customer.
