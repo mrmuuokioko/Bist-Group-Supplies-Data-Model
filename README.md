@@ -251,5 +251,5 @@ discount_pct	Decimal number
 
 Up to this point, this is what our star schema looks like.
 
-![initial star schema]()
+![initial star schema](https://github.com/mrmuuokioko/Bist-Group-Supplies-Data-Model/blob/main/Data%20Model/Initial%20Star%20Schema/star_schema1.png)
 
