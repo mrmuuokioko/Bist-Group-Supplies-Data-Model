@@ -234,7 +234,7 @@ To merge dim_order_flags to fact_sales, you will need the OrderChannel column.
 
 Revisit dim_order_flags to reinstate the OrderChannel that was dropped and rename it to channel_code. Do the merge to get the flag_key inside fact_sales. The table is now ready to be connected to the dimensions since the keys needed for relationships are available.
 
-Polish the table by applying the data model standards and dropping all unnecessary columns. These are columns that do not provide analytics value, are pre-aggregated data (they might be outdated or incorrect), or are already available in the dimensions. 
+Polish the table by applying the data model standards and dropping all unnecessary columns. These are columns that do not provide analytical value, are pre-aggregated data (they might be outdated or incorrect), or are already available in the dimensions. 
 
 The dropped columns are: ProductName, CustomerCity, RegionName, OrderChannel, Status, Priority, OrderTotal. 
 
@@ -242,36 +242,39 @@ Do not drop ShipToCity and BillToCity because they do not hold master informatio
 
 Since there is a cities table in 01_stage, create a dimension that holds geographical information and call it dim_geo. Generate a surrogate key that will be used as a foreign key in fact_sales to replace the city names in ShipToCity and BillToCity. Below is the table structure for dim_geo.
 
-dim_geo	
-Column	Data type
-geo_key	Whole number
-city_name	Text
-region_name	Text
+| dim_geo     |              |
+|-------------|--------------|
+| **Column**      | **Data type**    |
+| geo_key     | Whole number |
+| city_name   | Text         |
+| region_name | Text         |
+
 
 To get the foreign key inside fact_sales, merge with dim_geo twice. First, to generate the ship_to_city_key, and the other, which is bill_to_city_key. 
 
 After getting the keys in fact_sales, drop the ShipToCity and BillToCity columns. 
 
-Disable the following tables from being loaded to the data model: ORDERS_2025, ORDERS_2026, order_line_items, orders, and channels. 
+Disable the following tables from being loaded into the data model: ORDERS_2025, ORDERS_2026, order_line_items, orders, and channels. 
 
 Rearrange the columns in fact_sales to begin with all the keys, then dates, and finally the figures.
 
 Below is the structure of the fact_sales table.
 
-fact_sales	
-Column	Data type
-line_id	Text
-order_id	Text
-customer_id	Whole number
-product_key	Whole number
-flag_key	Whole number
-ship_to_city_key	Whole number
-bill_to_city_key	Whole number
-order_date	Date
-quantity	Whole number
-unit_price	Fixed decimal number
-unit_cost	Fixed decimal number
-discount_pct	Decimal number
+| fact_sales       |                      |
+|------------------|----------------------|
+| **Column**           | **Data type**            |
+| line_id          | Text                 |
+| order_id         | Text                 |
+| customer_id      | Whole number         |
+| product_key      | Whole number         |
+| flag_key         | Whole number         |
+| ship_to_city_key | Whole number         |
+| bill_to_city_key | Whole number         |
+| order_date       | Date                 |
+| quantity         | Whole number         |
+| unit_price       | Fixed decimal number |
+| unit_cost        | Fixed decimal number |
+| discount_pct     | Decimal number       |
 
 Up to this point, this is what our star schema looks like.
 
@@ -290,11 +293,13 @@ Disable the inventory table in 01_stage from being loaded to the data model.
 
 Below is the fact_inventory table structure
 
-fact_inventory	
-Column	Data type
-product_key	Whole number
-month	Date
-units	Whole number
+| fact_inventory |              |
+|----------------|--------------|
+| **Column**         | **Data type**    |
+| product_key    | Whole number |
+| month          | Date         |
+| units          | Whole number |
+
 
 
 ## dim_campaign
@@ -317,14 +322,15 @@ Apply the data model standards to the dimension.
 
 Below is the table structure. 
 
-dim_campaign	
-Column	Data Type
-campaign_key	Whole number
-campaign_name	Text
-channel	Text
-start_date	Date
-end_date	Date
-budget	Fixed decimal number
+| dim_campaign  |                      |
+|---------------|----------------------|
+| **Column**        | **Data Type**            |
+| campaign_key  | Whole number         |
+| campaign_name | Text                 |
+| channel       | Text                 |
+| start_date    | Date                 |
+| end_date      | Date                 |
+| budget        | Fixed decimal number |
 
 
 ## fact_campaign
@@ -335,13 +341,14 @@ The table does not have IDs. Do a lookup to get the campaign_key. Merge fact_cam
 
 Drop all columns containing contextual data and apply the data model standards to remain with the following table.
 
-fact_campaign	
-Column	Data Type
-campaign_key	Whole number
-date	Date
-impressions	Whole number
-clicks	Whole number
-spend	Fixed decimal number
+| fact_campaign |                      |
+|---------------|----------------------|
+| **Column**        | **Data Type**            |
+| campaign_key  | Whole number         |
+| date          | Date                 |
+| impressions   | Whole number         |
+| clicks        | Whole number         |
+| spend         | Fixed decimal number |
 
 
 ## fact_promoted_campaign
@@ -362,10 +369,12 @@ Rename the table to fact_promoted_campaign.
 
 The table looks as shown below after applying the data model standards.
 
-fact_promoted_campaign	
-Column	Data type
-campaign_key	Whole number
-product_key	Whole number
+| fact_promoted_campaign |              |
+|------------------------|--------------|
+| **Column**                 | **Data type**    |
+| campaign_key           | Whole number |
+| product_key            | Whole number |
+
 
 This is a unique table in the data model. It contains only keys and can be used as a bridge table. This kind of table is known as a factless fact. 
 
@@ -398,15 +407,16 @@ In 01_stage, disable the following tables from being loaded into the data model:
 
 Below is the structure of the accumulating snapshot.
 
-fact_order_process	
-Columns	Data type
-order_id	Text
-customer_id	Whole number
-order_date	Date
-ship_date	Date
-delivery_date	Date
-invoice_date	Date
-pay_date	Date
+| fact_order_process |              |
+|--------------------|--------------|
+| **Columns**            | **Data type**    |
+| order_id           | Text         |
+| customer_id        | Whole number |
+| order_date         | Date         |
+| ship_date          | Date         |
+| delivery_date      | Date         |
+| invoice_date       | Date         |
+| pay_date           | Date         |
 
 
 ## fact_sales_targets
@@ -419,10 +429,12 @@ Disable sales_target in 01_stage from being loaded into the data model.
 
 Below is the table structure for fact_sales_target.
 
-fact_sales_target	
-Columns	Data type
-period	Date
-target_revenue	Fixed decimal number
+| fact_sales_target |                      |
+|-------------------|----------------------|
+| **Columns**           | **Data type**            |
+| period            | Date                 |
+| target_revenue    | Fixed decimal number |
+
 
 
 ## Protect the core of your data model
@@ -441,7 +453,7 @@ Do not include everything in your data model. Adding unnecessary tables to your 
 
 **Sheet1** is a complete duplicate of the shipments table. Delete it from the data model.
 
-**dim_order** is a one-column table for OrderID. This is a garbage table which should be deleted from the data model.
+**dim_order** is a one-column table for OrderID. This is a garbage table that should be deleted from the data model.
 
 
 ## dim_date
@@ -456,11 +468,12 @@ Extract the year and month from the date columns using the following DAX measure
 
 Below is the structure of dim_date
 
-dim_date	
-Columns	Data type
-date	Date
-year	Whole number
-month	Whole number
+| dim_date |              |
+|----------|--------------|
+| **Columns**  | **Data type**    |
+| date     | Date         |
+| year     | Whole number |
+| month    | Whole number |
 
 
 ## security_rls
@@ -491,10 +504,11 @@ The DAX expression used in this process is shown below.
 
 Below is the structure for the security_rls table.
 
-security_rls	
-Columns	Data type
-user_email	Text
-region	Text
+| security_rls |           |
+|--------------|-----------|
+| **Columns**      | **Data type** |
+| user_email   | Text      |
+| region       | Text      |
 
 
 ## _measures
