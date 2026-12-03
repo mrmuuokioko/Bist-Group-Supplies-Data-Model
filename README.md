@@ -103,16 +103,27 @@ The dropped columns are:
   
 - **IsPrimary** – It is always going to be TRUE, so it is not needed.
   
-After modeling dim_customer, disable the original tables in 01_stage from being loaded into the data model. The structure of the dimension is as shown below.
+After modeling dim_customer, disable the original tables in 01_stage from being loaded into the data model. 
 
-![dim customer](Tables/Dimension%20Tables/dim_customer.drawio)
+The structure of the dimension is as shown below.
 
 
-| dim_customer|
-|.............|
-| Column | Data type|
-|........|..........|
-| customer_id| Text |
+| dim_customer    |                      |
+|-----------------|----------------------|
+| **Column**          | **Data Type**            |
+| customer_id     | Text                 |
+| customer_name   | Text                 |
+| segment         | Text                 |
+| account_manager | Text                 |
+| payment_terms   | Text                 |
+| contact_name    | Text                 |
+| email           | Text                 |
+| credit_limit    | Fixed decimal number |
+| phone           | Text                 |
+| street          | Text                 |
+| city            | Text                 |
+| region          | Text                 |
+
 
 
 ## dim_product
@@ -125,8 +136,10 @@ In 01_stage, create a reference to the products table. Move the reference to 02_
 
 Merge subcategories into dim_product using a left join. The subcategories table does not have keys. It has one column with information separated by a pipe.
 
-CategorySubcategory
-electronics|phones
+| CategorySubcategory |        |
+|---------------------|--------|
+| electronics         | phones |
+
 
 Split the column using the pipe as the delimiter.
 
@@ -134,8 +147,9 @@ In dim_product, the subcategory is stored with each first letter capitalized, wh
 
 Standardize the data for the merge to happen. Capitalize the first letter of each word in the subcategories table to appear as shown below.
 
-Category	Subcategory
-Electronics	Phones
+| Category    | Subcategory |
+|-------------|-------------|
+| Electronics | Phones      |
 
 The product table does not have a product_id but has product_code, e.g., ELE-002
 
@@ -151,16 +165,17 @@ Apply the data model standards to dim_product and drop the columns that are unne
   
 The last step in this dimension is to disable the products and subcategories tables from being loaded into the data model. Below is the structure of the dimension.
 
-dim_product	
-Column	Data type
-product_key	Whole number
-product_code	Text
-product_name	Text
-brand	Text
-subcategory	Text
-category	Text
-unit_price	Fixed decimal number
-primary_supplier	Text
+| dim_product      |                      |
+|------------------|----------------------|
+| **Column**           | **Data type**            |
+| product_key      | Whole number         |
+| product_code     | Text                 |
+| product_name     | Text                 |
+| brand            | Text                 |
+| subcategory      | Text                 |
+| category         | Text                 |
+| unit_price       | Fixed decimal number |
+| primary_supplier | Text                 |
 
 
 ## Building facts
@@ -190,11 +205,13 @@ Create a key for the table by adding an index column that starts from 1 and name
 
 The OrderChannels column contains numerical information. These values cannot be used for aggregation since they are IDs representing something unknown. Do not leave them like this because they can create confusion in reporting. Make them meaningful by doing data enrichment/enhancement. This is adding information to the data model that does not come from the source system. Create a new table by using the Enter Data option in Power Query. The table is shown below.
 
-channel_code	channel_name
-10	Online Store
-20	Retail Partner
-30	Wholesale
-40	Field Sales
+| channel_code | channel_name   |
+|--------------|----------------|
+| 10           | Online Store   |
+| 20           | Retail Partner |
+| 30           | Wholesale      |
+| 40           | Field Sales    |
+
 
 Store the table in 01_stage because it is an intermediate table. 
 
